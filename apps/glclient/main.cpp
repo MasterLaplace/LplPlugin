@@ -305,7 +305,7 @@ public:
             }
             case MotionNotify:
                 if (_haveMotion)
-                    pushMotion(event.xmotion.x - _lastX, event.xmotion.y - _lastY);
+                    pushMotion(event.xmotion.x - _lastX, _lastY - event.xmotion.y);
                 _lastX = event.xmotion.x;
                 _lastY = event.xmotion.y;
                 _haveMotion = true;

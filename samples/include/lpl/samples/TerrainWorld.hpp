@@ -989,14 +989,9 @@ private:
      * enough to look at anything. A device that reports motion turns the same two
      * calls into a continuous one.
      *
-     * Two details are the difference between this feeling right and feeling broken:
-     *
-     *  - The device reports UP as positive and a pitch control usually reads the
-     *    other way, so the vertical delta is negated once, here, rather than
-     *    argued about at four call sites.
-     *  - Every packet waiting is consumed in one go. A frame that pops a single
-     *    report leaves the rest in the ring, and a fast flick then arrives spread
-     *    over the next second as a slow drift.
+     * Every packet waiting is consumed in one go. A frame that pops a single
+     * report leaves the rest in the ring, and a fast flick then arrives spread
+     * over the next second as a slow drift.
      *
      * Reported on the serial console rather than the HUD: the body line is
      * already at the width the overlay can hold, and a counter that is silently
