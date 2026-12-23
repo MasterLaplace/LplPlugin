@@ -21,6 +21,11 @@ inline void OrbitCamera::setFocus(core::f32 x, core::f32 z) noexcept
     _focusZ = z;
 }
 
+inline void OrbitCamera::tilt(core::f32 radians) noexcept
+{
+    _pitch = clamp(_pitch + (_firstPerson ? -radians : radians), -1.35f, 1.45f);
+}
+
 inline CameraBasis OrbitCamera::frame(core::f32 groundHeight, math::Mat4<core::f32> &outView) const noexcept
 {
     const core::f32 cp = cosOf(_pitch);

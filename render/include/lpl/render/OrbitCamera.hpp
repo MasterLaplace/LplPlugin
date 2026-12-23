@@ -75,9 +75,10 @@ public:
     void turn(core::f32 radians) noexcept { _yaw += radians; }
 
     /**
-     * @brief Tilts up/down, clamped short of straight up and straight down.
+     * @brief Tilts up when positive, clamped short of straight up and straight down: the view in first person, the
+     *        eye in orbit.
      */
-    void tilt(core::f32 radians) noexcept { _pitch = clamp(_pitch + radians, -1.35f, 1.45f); }
+    void tilt(core::f32 radians) noexcept;
 
     /**
      * @brief Pulls out / pushes in, clamped to a usable range.
