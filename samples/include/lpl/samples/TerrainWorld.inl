@@ -64,7 +64,7 @@ inline core::Expected<void> TerrainWorld::onInit(engine::WorldContext &context)
     else
     {
         _hasSurface = true;
-        core::Log::info("TerrainWorld: WASD=walk SPACE=jump mouse or J/L=turn I/K=tilt O=map V=detach X=exit");
+        core::Log::info("TerrainWorld: WASD/ZQSD=walk SPACE=jump mouse or J/L=turn I/K=tilt O=map V=detach X=exit");
     }
 
     _living.bind(registry());
@@ -378,7 +378,7 @@ inline void TerrainWorld::setInfinite(bool infinite)
 
     seedHerd();
 
-    core::Log::info("TerrainWorld: endless mode — WASD walks, the world streams around you");
+    core::Log::info("TerrainWorld: endless mode — WASD or ZQSD walks, the world streams around you");
 }
 
 inline void TerrainWorld::recentreField()
@@ -773,7 +773,7 @@ inline void TerrainWorld::drawHud() const noexcept
 
         image::drawText8x16(
             _surface.buffer, pitchPixels, 8u, _surface.height - 20u,
-            "WASD=walk SPACE=jump C=sprint mouse/JL=turn IK=tilt M=warp to cave V=detach F=view O=bounded X=exit",
+            "WASD/ZQSD=walk SPACE=jump C=sprint mouse/JL=turn IK=tilt M=warp to cave V=detach F=view O=bounded X=exit",
             0x00808890u);
         return;
     }
