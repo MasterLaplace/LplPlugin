@@ -1106,7 +1106,10 @@ private:
      *
      * Only the RING is tested at each radius, not the filled square: the inner cells were
      * already rejected at a smaller radius, and re-testing them makes the search quadratic in
-     * the radius for nothing. Not on a face it would immediately slide off, either.
+     * the radius for nothing.
+     *
+     * On open ground, or the player's first keys walk the body into a wall. The nearest dry cell
+     * is the second choice, for a world with no open ground in reach.
      *
      * Spawned at the SURFACE and settled from there: the search
      * looked at the terrain, so the gap the body means is the one over

@@ -155,6 +155,15 @@ struct CharacterIntent {
 class CharacterController {
 public:
     /**
+     * @brief Whether no side of a cell is a wall to a body standing on it, nor a cliff.
+     *
+     * @param groundAt (worldX, worldZ) -> math::Fixed32, the height of the surface.
+     */
+    template <typename GroundAt>
+    [[nodiscard]] static bool isOpenGround(const CharacterParams &params, core::i32 worldX, core::i32 worldZ,
+                                           GroundAt &&groundAt);
+
+    /**
      * @brief Places the body, snapped onto whatever it comes to rest on.
      *
      * @param startY  Where to look from. It matters the moment a column has more than
