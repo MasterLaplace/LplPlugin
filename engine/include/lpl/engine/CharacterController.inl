@@ -30,6 +30,23 @@ namespace detail {
 
 } // namespace detail
 
+template <typename GroundAt>
+bool CharacterController::isOpenGround(const CharacterParams &params, core::i32 worldX, core::i32 worldZ,
+                                       GroundAt &&groundAt)
+{
+    const math::Fixed32 here = groundAt(worldX, worldZ);
+    const math::Fixed32 sides[] = {groundAt(worldX + 1, worldZ), groundAt(worldX - 1, worldZ),
+                                   groundAt(worldX, worldZ + 1), groundAt(worldX, worldZ - 1)};
+
+    for (const math::Fixed32 side : sides)
+    {
+        const math::Fixed32 rise = side - here;
+        if (rise > params.stepHeight || -rise > params.maxSlope)
+            return false;
+    }
+    return true;
+}
+
 template <typename SpaceAt>
 void CharacterController::placeAt(math::Fixed32 worldX, math::Fixed32 worldZ, math::Fixed32 startY,
                                   SpaceAt &&spaceAt) noexcept

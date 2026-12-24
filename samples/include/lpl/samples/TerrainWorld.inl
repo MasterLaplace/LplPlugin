@@ -993,7 +993,14 @@ inline void TerrainWorld::spawnBody()
 {
     const auto ground = [this](core::i32 x, core::i32 z) { return _streamer.groundHeightAt(x, z); };
     const auto space = [this](core::i32 x, core::i32 z, math::Fixed32 y) { return _streamer.spanAt(x, z, y); };
+    const auto standAt = [&](core::i32 x, core::i32 z) {
+        _body.placeAt(math::Fixed32::fromInt(x), math::Fixed32::fromInt(z), ground(x, z), space);
+        _camera.setFocus(static_cast<core::f32>(x), static_cast<core::f32>(z));
+    };
     const math::Fixed32 shore = math::Fixed32::fromFloat(seaLevel() + 0.5f);
+    bool foundDry = false;
+    core::i32 dryX = 0;
+    core::i32 dryZ = 0;
 
     const core::i32 reach = spawnSearchCells();
     for (core::i32 radius = 0; radius <= reach; ++radius)
@@ -1006,19 +1013,27 @@ inline void TerrainWorld::spawnBody()
                 if (ax != radius && az != radius)
                     continue;
 
-                const math::Fixed32 here = ground(offsetX, offsetZ);
-                if (here < shore)
+                if (ground(offsetX, offsetZ) < shore)
                     continue;
-                const math::Fixed32 slopeX = ground(offsetX + 1, offsetZ) - here;
-                const math::Fixed32 slopeZ = ground(offsetX, offsetZ + 1) - here;
-                if (slopeX > _bodyParams.maxSlope || -slopeX > _bodyParams.maxSlope || slopeZ > _bodyParams.maxSlope ||
-                    -slopeZ > _bodyParams.maxSlope)
-                    continue;
-
-                _body.placeAt(math::Fixed32::fromInt(offsetX), math::Fixed32::fromInt(offsetZ), here, space);
-                _camera.setFocus(static_cast<core::f32>(offsetX), static_cast<core::f32>(offsetZ));
-                return;
+                if (engine::CharacterController::isOpenGround(_bodyParams, offsetX, offsetZ, ground))
+                {
+                    standAt(offsetX, offsetZ);
+                    return;
+                }
+                if (!foundDry)
+                {
+                    foundDry = true;
+                    dryX = offsetX;
+                    dryZ = offsetZ;
+                }
             }
+    }
+
+    if (foundDry)
+    {
+        core::Log::warn("TerrainWorld: no open ground within the spawn search — starting beside a wall or a cliff");
+        standAt(dryX, dryZ);
+        return;
     }
 
     core::Log::warn("TerrainWorld: no dry ground within the spawn search — starting in the water");
