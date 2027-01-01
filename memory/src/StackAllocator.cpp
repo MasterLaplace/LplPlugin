@@ -1,16 +1,17 @@
 #include "lpl/memory/StackAllocator.hpp"
 
+#include <lpl/std/cstdlib.hpp>
+
 #include <cstdint>
-#include <cstdlib>
 
 namespace lpl::memory {
 
 StackAllocator::StackAllocator(core::usize capacity) : _capacity(capacity)
 {
-    _memory = static_cast<char *>(std::aligned_alloc(alignof(std::max_align_t), capacity));
+    _memory = static_cast<char *>(lpl::pmr::malloc(capacity));
 }
 
-StackAllocator::~StackAllocator() { std::free(_memory); }
+StackAllocator::~StackAllocator() { lpl::pmr::free(_memory); }
 
 void *StackAllocator::allocate(core::usize size, core::usize alignment)
 {

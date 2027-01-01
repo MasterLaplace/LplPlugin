@@ -8,7 +8,7 @@ namespace lpl::memory {
 
 ArenaAllocator::ArenaAllocator(core::usize capacity) : _capacity(capacity)
 {
-    _memory = static_cast<char *>(lpl::pmr::aligned_alloc(alignof(std::max_align_t), capacity));
+    _memory = static_cast<char *>(lpl::pmr::malloc(capacity));
 }
 
 ArenaAllocator::ArenaAllocator(void *memory, core::usize capacity) noexcept

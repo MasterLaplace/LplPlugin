@@ -33,6 +33,13 @@ target("test-ringbuffer-parity")
     add_files("parity/test_ringbuffer_parity.cpp")
 target_end()
 
+target("test-aligned-memory")
+    set_kind("binary")
+    set_group("tests")
+    add_deps("lpl-core", "lpl-memory", "lpl-platform")
+    add_files("parity/test_aligned_memory.cpp")
+target_end()
+
 target("test-spinlock")
     set_kind("binary")
     set_group("tests")
