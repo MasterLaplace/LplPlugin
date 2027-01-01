@@ -34,7 +34,7 @@ void *LinuxMemoryBackend::reserve(core::usize sizeBytes, core::usize alignment)
     return lpl::pmr::aligned_alloc(alignment, rounded);
 }
 
-void LinuxMemoryBackend::release(void *block, core::usize /*sizeBytes*/) { lpl::pmr::free(block); }
+void LinuxMemoryBackend::release(void *block, core::usize /*sizeBytes*/) { lpl::pmr::aligned_free(block); }
 
 LinuxClockBackend::LinuxClockBackend() noexcept : _epochNanoseconds(steadyNanoseconds()) {}
 

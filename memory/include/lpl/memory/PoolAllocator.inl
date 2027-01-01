@@ -1,9 +1,10 @@
 #ifndef LPL_MEMORY_POOL_ALLOCATOR_INL
 #define LPL_MEMORY_POOL_ALLOCATOR_INL
 
+#include <lpl/std/cstdlib.hpp>
+
 #include <algorithm>
 #include <cstdint>
-#include <cstdlib>
 
 namespace lpl::memory {
 
@@ -11,7 +12,7 @@ template <typename T>
 PoolAllocator<T>::PoolAllocator(core::usize count)
     : _blockSize(std::max(sizeof(T), sizeof(FreeNode))), _count(count), _freeCount(count)
 {
-    _memory = static_cast<char *>(std::aligned_alloc(alignof(T), _blockSize * count));
+    _memory = static_cast<char *>(lpl::pmr::aligned_alloc(alignof(T), _blockSize * count));
 
     _head = reinterpret_cast<FreeNode *>(_memory);
     auto *current = _head;
@@ -24,7 +25,7 @@ PoolAllocator<T>::PoolAllocator(core::usize count)
     current->next = nullptr;
 }
 
-template <typename T> PoolAllocator<T>::~PoolAllocator() { std::free(_memory); }
+template <typename T> PoolAllocator<T>::~PoolAllocator() { lpl::pmr::aligned_free(_memory); }
 
 template <typename T>
 void *PoolAllocator<T>::allocate([[maybe_unused]] core::usize size, [[maybe_unused]] core::usize alignment)

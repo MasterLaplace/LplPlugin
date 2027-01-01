@@ -104,8 +104,8 @@ public:
     /**
      * @brief Reserve a block of memory from the host heap, aligned to @p alignment.
      *
-     * std::aligned_alloc is used, which requires @p alignment to be a power of two and
-     * @p sizeBytes to be a multiple of @p alignment.
+     * The size is rounded up to a multiple of @p alignment, a power of two, as std::aligned_alloc
+     * asks.
      *
      * @param sizeBytes The size of the block to reserve.
      * @param alignment The required alignment of the block.
