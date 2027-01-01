@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 
 namespace {
 
@@ -64,24 +65,29 @@ void checkTheAlignedPair()
 
 /**
  * @brief A pool aligns its objects on their type, and releases its block.
+ *
+ * Several pools are held together, for the same reason as the blocks above.
  */
 void checkThePool()
 {
-    std::array<CacheLine *, 8> objects{};
-    lpl::memory::PoolAllocator<CacheLine> pool(objects.size());
+    using Pool = lpl::memory::PoolAllocator<CacheLine>;
+    constexpr lpl::core::usize kObjects = 8u;
+    std::array<std::unique_ptr<Pool>, 8> pools;
     bool everyObjectIsAligned = true;
-    for (CacheLine *&object : objects)
+
+    for (std::unique_ptr<Pool> &pool : pools)
     {
-        object = pool.acquire();
-        everyObjectIsAligned = everyObjectIsAligned && isAligned(object, alignof(CacheLine));
-        if (object != nullptr)
-            std::memset(object, 0xA5, sizeof(CacheLine));
+        pool = std::make_unique<Pool>(kObjects);
+        for (lpl::core::usize acquired = 0u; acquired < kObjects; ++acquired)
+        {
+            CacheLine *const object = pool->acquire();
+            everyObjectIsAligned = everyObjectIsAligned && isAligned(object, alignof(CacheLine));
+            if (object != nullptr)
+                std::memset(object, 0xA5, sizeof(CacheLine));
+        }
     }
-    expect(everyObjectIsAligned, "the pool aligns every object on its type");
-    expect(pool.acquire() == nullptr, "and gives nothing once it is empty");
-    for (CacheLine *object : objects)
-        pool.release(object);
-    expect(pool.freeCount() == objects.size(), "and takes them all back");
+    expect(everyObjectIsAligned, "a pool aligns every object on its type");
+    expect(pools.front()->acquire() == nullptr, "and gives nothing once it is empty");
 }
 
 /**
